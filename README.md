@@ -1,8 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`]
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`] using Neon for cloud DB. By Ariel.
 
 ## Getting Started
 
-First, make sure Neon DB has been setted fot this project
+First, copy the connection string that Neon shows you.
+
+```bash
+postgresql://neondb_owner:xxxxxxxxxxxx@ep-morado-rain-123456.us-east-2.aws.neon.tech/neondb?sslmode=require
+```
+
+Second, make sure create the table on SQL Editor Tab, on the Neon dashboard, for this project.
+
+```bash
+CREATE TABLE propiedades (
+  id SERIAL PRIMARY KEY,
+  titulo VARCHAR(200) NOT NULL,
+  descripcion TEXT,
+  precio NUMERIC(12, 2) NOT NULL,
+  moneda VARCHAR(10) DEFAULT 'USD',
+  tipo VARCHAR(50) NOT NULL,
+  operacion VARCHAR(20) NOT NULL,
+  direccion VARCHAR(300),
+  ciudad VARCHAR(100),
+  barrio VARCHAR(100),
+  dormitorios INT,
+  banos INT,
+  superficie_total NUMERIC(10, 2),
+  superficie_cubierta NUMERIC(10, 2),
+  disponibilidad VARCHAR(20) DEFAULT 'disponible',
+  imagenes TEXT[],
+  creado_en TIMESTAMPTZ DEFAULT NOW(),
+  actualizado_en TIMESTAMPTZ DEFAULT NOW()
+);
+```
+
 
 Then, run the development server:
 
