@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 
 export async function GET() {
   try {
-     console.log('>>GET /api/propiedades - Consultando todas las propiedades');
+    console.log('>>GET /api/propiedades - Consultando todas las propiedades');
     const propiedades = await sql`
       SELECT * FROM propiedades ORDER BY creado_en DESC
     `;

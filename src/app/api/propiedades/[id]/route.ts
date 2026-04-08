@@ -23,6 +23,7 @@ export async function GET(
 
         // sql devuelve un array. Si está vacío, la propiedad no existe
         if (resultado.length === 0) {
+            console.log('>>Error: ID no es un número válido');
             return NextResponse.json({ error: 'Propiedad no encontrada' }, { status: 404 });
         }
 
@@ -38,9 +39,10 @@ export async function PUT(
     { params }: { params: { id: string } }
 ) {
     try {
-        const id = parseInt(params.id, 10);
+        const { id } = await params; // <-- Desestructurar con await
+        const idNum = parseInt(id, 10);
 
-        if (isNaN(id)) {
+        if (isNaN(idNum)) {
             return NextResponse.json({ error: 'ID inválido' }, { status: 400 });
         }
 
@@ -65,7 +67,7 @@ export async function PUT(
         disponibilidad = ${body.disponibilidad || 'disponible'},
         imagenes = ${body.imagenes || null},
         actualizado_en = NOW()
-      WHERE id = ${id}
+      WHERE id = ${idNum}
       RETURNING *
     `;
 
