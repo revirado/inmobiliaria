@@ -2,6 +2,8 @@ import { sql } from '@/lib/db';
 import { NextResponse } from 'next/server';
 
 // Como es una ruta dinámica, Next.js nos pasa los parámetros de la URL aquí
+
+// Obtener una propiedad por ID
 export async function GET(
     request: Request,
     { params }: { params: { id: string } }
@@ -34,6 +36,7 @@ export async function GET(
     }
 }
 
+// Actualizar una propiedad por ID
 export async function PUT(
     request: Request,
     { params }: { params: { id: string } }
@@ -82,19 +85,21 @@ export async function PUT(
     }
 }
 
+// Eliminar una propiedad por ID
 export async function DELETE(
     request: Request,
     { params }: { params: { id: string } }
 ) {
     try {
-        const id = parseInt(params.id, 10);
+        const { id } = await params;
+        const idNum = parseInt(id, 10);
 
-        if (isNaN(id)) {
+        if (isNaN(idNum)) {
             return NextResponse.json({ error: 'ID inválido' }, { status: 400 });
         }
 
         const resultado = await sql`
-      DELETE FROM propiedades WHERE id = ${id} RETURNING id
+      DELETE FROM propiedades WHERE id = ${idNum} RETURNING id
     `;
 
         if (resultado.length === 0) {
