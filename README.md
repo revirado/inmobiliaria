@@ -1,33 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`]
 
 ## Getting Started
 
-First, run the development server:
+First, make sure Neon DB has been setted fot this project
+
+Then, run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Congif DATABASE_URL on .env file
+
+Test Neon connection
+
+```bash
+curl http://localhost:3000/api/propiedades
+```
+
+Or you can open [http://localhost:3000/api/propiedades](http://localhost:3000/api/propiedades) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Neon
 
-## Learn More
+To learn more about Neon, take a look at the following resources:
 
-To learn more about Next.js, take a look at the following resources:
+- [Neon Dashboard](console.neon.tech) - Dashboard to create and config your cloud DB.
+- [Register on Neon](https://neon.tech) - official Neon site.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
 ## Deploy on Vercel
 
