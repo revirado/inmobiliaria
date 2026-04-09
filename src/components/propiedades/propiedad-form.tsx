@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Propiedad, PropiedadPayload } from "@/types/propiedad";
-import { propiedadesService } from "@/services/propiedades";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
+import { Propiedad, PropiedadPayload } from "@/types/propiedad";
 import { Loader2, Save, ArrowLeft } from "lucide-react";
+import { propiedadesService } from "@/services/propiedades";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
 // Estado inicial vacío para el modo "Nueva Propiedad"

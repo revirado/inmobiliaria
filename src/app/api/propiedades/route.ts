@@ -19,7 +19,11 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     const resultado = await sql`
-      INSERT INTO propiedades (titulo, descripcion, precio, moneda, tipo, operacion, direccion, ciudad, barrio, dormitorios, banos, superficie_total, superficie_cubierta)
+      INSERT INTO propiedades (
+      titulo, descripcion, precio, moneda, 
+      tipo, operacion, direccion, ciudad, barrio, 
+      dormitorios, banos, superficie_total, superficie_cubierta, imagenes
+      )
       VALUES (
         ${body.titulo},
         ${body.descripcion || null},
@@ -33,7 +37,8 @@ export async function POST(request: Request) {
         ${body.dormitorios || null},
         ${body.banos || null},
         ${body.superficie_total || null},
-        ${body.superficie_cubierta || null}
+        ${body.superficie_cubierta || null},
+        ${body.imagenes || null}
       )
       RETURNING *
     `;
