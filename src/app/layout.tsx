@@ -13,15 +13,17 @@ export const metadata: Metadata = {
   description: "Sistema interno de gestión inmobiliaria",
 };
 
+// Recibimos children Y modal
 export default function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal: React.ReactNode;
 }>) {
   return (
     <html lang="es">
       <body className={`${inter.className} bg-muted/40 min-h-screen`}>
-        {/* Header */}
         <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="container mx-auto flex h-14 items-center justify-between px-4">
             <Link href="/" className="flex items-center gap-2 font-bold text-lg">
@@ -36,12 +38,13 @@ export default function RootLayout({
           </div>
         </header>
 
-        {/* Contenido Principal */}
         <main className="container mx-auto p-4 md:p-6">
           {children}
         </main>
 
-        {/* Sistema de Notificaciones */}
+        {/* El modal se renderiza por fuera del main, pero dentro del body */}
+        {modal}
+
         <Toaster richColors position="top-right" />
       </body>
     </html>

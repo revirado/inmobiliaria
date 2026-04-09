@@ -40,7 +40,7 @@ export function PropiedadCard({ propiedad }: PropiedadCardProps) {
           <span className="text-4xl">🏠</span>
         )}
         {/* Badge de estado superpuesto */}
-        <Badge 
+        <Badge
           className={`absolute top-2 right-2 capitalize ${estadoStyles[propiedad.disponibilidad] || ''}`}
         >
           {propiedad.disponibilidad}
@@ -87,9 +87,11 @@ export function PropiedadCard({ propiedad }: PropiedadCardProps) {
       </CardContent>
 
       <CardFooter className="border-t bg-muted/30 px-4 py-2 gap-2">
-        <Button variant="outline" size="sm" className="flex-1" disabled>
-          Ver Detalle
-        </Button>
+        <Link href={`/propiedades/${propiedad.id}`} className="flex-1">
+          <Button variant="outline" size="sm" className="w-full">
+            Ver Detalle
+          </Button>
+        </Link>
         <Link href={`/propiedades/${propiedad.id}/editar`} className="flex-1">
           <Button variant="default" size="sm" className="w-full">
             Editar
