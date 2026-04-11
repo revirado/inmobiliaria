@@ -6,11 +6,11 @@
 
 import { useState } from "react";
 import { Propiedad } from "@/types/propiedad";
-import { Badge } from "@/components/ui/badge";
+// import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { MapPin, BedDouble, Bath, Maximize, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Share2, Check, Paperclip} from "lucide-react";
+import { Share2, Check, Paperclip } from "lucide-react";
 import { toast } from "sonner";
 
 function formatPrecio(precio: number, moneda: string) {
@@ -72,11 +72,16 @@ export function PropiedadDetalle({ propiedad }: Props) {
                         </div>
                     </div>
 
-                    {/* --- BOTÓN DE COMPARTIR (WEB SHARE API)  --- */}
-                    <ShareButton propiedad={propiedad} />
+                    {/* Contenedor de botones alineados */}
+                    <div className="flex items-center gap-2">
+                        {/* --- BOTÓN DE COMPARTIR (WEB SHARE API) - Solo visible en móvil --- */}
+                        <div className="md:hidden">
+                            <ShareButton propiedad={propiedad} />
+                        </div>
 
-                    {/* --- NUEVO BOTÓN DE COMPARTIR (Clipboard)  --- */}
-                    <ClipboardShareButton propiedad={propiedad} />
+                        {/* --- BOTÓN DE COPIAR LINK - Visible en todos los tamaños --- */}
+                        <ClipboardShareButton propiedad={propiedad} />
+                    </div>
                 </div>
             </div>
 
@@ -127,127 +132,116 @@ export function PropiedadDetalle({ propiedad }: Props) {
 
 // --- COMPONENTE DE COMPARTIR ---
 function ShareButton({ propiedad }: { propiedad: Propiedad }) {
-  const [copiado, setCopiado] = useState(false);
+    const [copiado, setCopiado] = useState(false);
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
-  const urlParaCompartir = `${baseUrl}/propiedades/${propiedad.id}`;
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+    const urlParaCompartir = `${baseUrl}/propiedades/${propiedad.id}`;
 
-  const handleShare = async () => {
-    const shareData = {
-      title: propiedad.titulo,
-      text: `Mirá esta propiedad: ${propiedad.titulo} - ${propiedad.moneda} ${propiedad.precio}`,
-      url: urlParaCompartir,
+    const handleShare = async () => {
+        const shareData = {
+            title: propiedad.titulo,
+            text: `Mirá esta propiedad: ${propiedad.titulo} - ${propiedad.moneda} ${propiedad.precio}`,
+            url: urlParaCompartir,
+        };
+
+        // Si estamos en un navegador que soporta la Web Share API (Ej: Chrome en Android, Safari en iOS)
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+            } catch (error) {
+                // Si el usuario cancela el menú, no pasa nada. Si falla por otra cosa, mostramos error.
+                if (error instanceof Error && error.name !== "AbortError") {
+                    toast.error("Error al intentar compartir");
+                }
+            }
+        } else {
+            // Fallback para computadoras de escritorio o navegadores antiguos: Copiar al portapapeles
+            try {
+                await navigator.clipboard.writeText(urlParaCompartir);
+                setCopiado(true);
+                toast.success("Link copiado al portapapeles");
+                setTimeout(() => setCopiado(false), 2000); // Vuelve al estado normal a los 2 segundos
+            } catch {
+                toast.error("No se pudo copiar el link");
+            }
+        }
     };
 
-    // Si estamos en un navegador que soporta la Web Share API (Ej: Chrome en Android, Safari en iOS)
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData);
-      } catch (error) {
-        // Si el usuario cancela el menú, no pasa nada. Si falla por otra cosa, mostramos error.
-        if (error instanceof Error && error.name !== "AbortError") {
-          toast.error("Error al intentar compartir");
-        }
-      }
-    } else {
-      // Fallback para computadoras de escritorio o navegadores antiguos: Copiar al portapapeles
-      try {
-        await navigator.clipboard.writeText(urlParaCompartir);
-        setCopiado(true);
-        toast.success("Link copiado al portapapeles");
-        setTimeout(() => setCopiado(false), 2000); // Vuelve al estado normal a los 2 segundos
-      } catch {
-        toast.error("No se pudo copiar el link");
-      }
-    }
-  };
-
-  return (
-    <Button 
-      variant="outline" 
-      size="sm" 
-      onClick={handleShare}
-      className="w-fit flex items-center gap-2"
-    >
-      {copiado ? (
-        <>
-          <Check className="h-4 w-4 text-emerald-500" />
-          <span className="text-emerald-500">Copiado</span>
-        </>
-      ) : (
-        <>
-          <Share2 className="h-4 w-4" />
-          Compartir
-        </>
-      )}
-    </Button>
-  );
+    return (
+        <Button
+            variant="outline"
+            size="sm"
+            onClick={handleShare}
+            className="w-fit flex items-center gap-2"
+        >
+            {copiado ? (
+                <>
+                    <Check className="h-4 w-4 text-emerald-500" />
+                    <span className="text-emerald-500">Copiado</span>
+                </>
+            ) : (
+                <>
+                    <Share2 className="h-4 w-4" />
+                    Compartir
+                </>
+            )}
+        </Button>
+    );
 }
 
 
 // --- COMPONENTE COPIAR EN PORTAPAPELES ---
 function ClipboardShareButton({ propiedad }: { propiedad: Propiedad }) {
-  const [copiado, setCopiado] = useState(false);
+    const [copiado, setCopiado] = useState(false);
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
-  const urlParaCompartir = `${baseUrl}/propiedades/${propiedad.id}`;
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+    const urlParaCompartir = `${baseUrl}/propiedades/${propiedad.id}`;
 
 
-    const handleShareClipboard = async () => {
+    const handleShareClipboard = async (e: React.MouseEvent<HTMLButtonElement>) => {
+        // Prevenimos cualquier comportamiento raro del navegador móvil
+        e.preventDefault();
+        e.currentTarget.blur(); // Quitamos el foco del botón para evitar estados zombies en iOS
 
-    // para copiar al portapapeles
-    try {
-      // Intentamos la API moderna (requiere HTTPS)
-      await navigator.clipboard.writeText(urlParaCompartir);
-      setCopiado(true);
-      toast.success("Link copiado al portapapeles");
-    } catch {
-      // 3. Fallback extremo para HTTP (Navegadores de celular en red local)
-      const textArea = document.createElement("textarea");
-      textArea.value = urlParaCompartir;
-      
-      // Lo posicionamos fuera de la pantalla
-      textArea.style.position = "fixed";
-      textArea.style.left = "-9999px";
-      textArea.style.top = "-9999px";
-      
-      document.body.appendChild(textArea);
-      textArea.focus();
-      textArea.select();
-      
-      try {
-        document.execCommand('copy');
-        setCopiado(true);
-        toast.success("Link copiado al portapapeles");
-      } catch (err) {
-        toast.error("No se pudo copiar el link");
-      } finally {
-        document.body.removeChild(textArea);
-      }
-    } finally {
-      // Reseteamos el estado del botón después de 2 segundos
-      setTimeout(() => setCopiado(false), 2000);
-    }
-  };
+        try {
+            // En HTTPS (Producción), esto funciona siempre.
+            await navigator.clipboard.writeText(urlParaCompartir);
 
-  return (
-    <Button 
-      variant="outline" 
-      size="sm" 
-      onClick={handleShareClipboard}
-      className="w-fit flex items-center gap-2"
-    >
-      {copiado ? (
-        <>
-          <Check className="h-4 w-4 text-emerald-500" />
-          <span className="text-emerald-500">Copiado al portapapeles</span>
-        </>
-      ) : (
-        <>
-          <Paperclip className="h-4 w-4" />
-            Copiar Link
-        </>
-      )}
-    </Button>
-  );
+            setCopiado(true);
+            toast.success("Link copiado al portapapeles");
+        } catch (error) {
+            // Fallback extremo para el 1% de los casos donde Clipboard API falla (ej. WebViews muy viejas)
+            // Usamos el prompt nativo. En móviles abre el teclado con el texto ya seleccionado.
+            const copiadoManual = window.prompt("Copiar link:", urlParaCompartir);
+
+            if (copiadoManual !== null) {
+                setCopiado(true);
+                toast.success("Link copiado");
+            }
+        } finally {
+            // Siempre reseteamos el estado del botón
+            setTimeout(() => setCopiado(false), 2000);
+        }
+    };
+
+    return (
+        <Button
+            variant="outline"
+            size="sm"
+            onClick={handleShareClipboard}
+            className="w-fit flex items-center gap-2"
+        >
+            {copiado ? (
+                <>
+                    <Check className="h-4 w-4 text-emerald-500" />
+                    <span className="text-emerald-500">Copiado al portapapeles</span>
+                </>
+            ) : (
+                <>
+                    <Paperclip className="h-4 w-4" />
+                    Copiar Link
+                </>
+            )}
+        </Button>
+    );
 }
