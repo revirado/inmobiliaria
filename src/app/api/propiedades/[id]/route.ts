@@ -1,15 +1,15 @@
 import { sql } from '@/lib/db';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
 // Como es una ruta dinámica, Next.js nos pasa los parámetros de la URL aquí
 
 // Obtener una propiedad por ID
 export async function GET(
-    request: Request,
-    { params }: { params: { id: string } }
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const { id } = await params; // <-- Desestructurar con await
+        const { id } = await params;
         const idNum = parseInt(id, 10);
 
         console.log('>>ID recibido en GET /api/propiedades/[id]:', idNum);
@@ -38,11 +38,11 @@ export async function GET(
 
 // Actualizar una propiedad por ID
 export async function PUT(
-    request: Request,
-    { params }: { params: { id: string } }
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const { id } = await params; // <-- Desestructurar con await
+        const { id } = await params;
         const idNum = parseInt(id, 10);
 
         if (isNaN(idNum)) {
@@ -87,8 +87,8 @@ export async function PUT(
 
 // Eliminar una propiedad por ID
 export async function DELETE(
-    request: Request,
-    { params }: { params: { id: string } }
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
         const { id } = await params;
