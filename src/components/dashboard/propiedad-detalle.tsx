@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { MapPin, BedDouble, Bath, Maximize, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Share2, Check } from "lucide-react";
+import { Share2, Check, Paperclip} from "lucide-react";
 import { toast } from "sonner";
 
 function formatPrecio(precio: number, moneda: string) {
@@ -72,8 +72,11 @@ export function PropiedadDetalle({ propiedad }: Props) {
                         </div>
                     </div>
 
-                    {/* --- NUEVO BOTÓN DE COMPARTIR --- */}
+                    {/* --- BOTÓN DE COMPARTIR (WEB SHARE API)  --- */}
                     <ShareButton propiedad={propiedad} />
+
+                    {/* --- NUEVO BOTÓN DE COMPARTIR (Clipboard)  --- */}
+                    <ClipboardShareButton propiedad={propiedad} />
                 </div>
             </div>
 
@@ -175,6 +178,74 @@ function ShareButton({ propiedad }: { propiedad: Propiedad }) {
         <>
           <Share2 className="h-4 w-4" />
           Compartir
+        </>
+      )}
+    </Button>
+  );
+}
+
+
+// --- COMPONENTE COPIAR EN PORTAPAPELES ---
+function ClipboardShareButton({ propiedad }: { propiedad: Propiedad }) {
+  const [copiado, setCopiado] = useState(false);
+
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+  const urlParaCompartir = `${baseUrl}/propiedades/${propiedad.id}`;
+
+
+    const handleShareClipboard = async () => {
+
+    // para copiar al portapapeles
+    try {
+      // Intentamos la API moderna (requiere HTTPS)
+      await navigator.clipboard.writeText(urlParaCompartir);
+      setCopiado(true);
+      toast.success("Link copiado al portapapeles");
+    } catch {
+      // 3. Fallback extremo para HTTP (Navegadores de celular en red local)
+      const textArea = document.createElement("textarea");
+      textArea.value = urlParaCompartir;
+      
+      // Lo posicionamos fuera de la pantalla
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      textArea.style.top = "-9999px";
+      
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      
+      try {
+        document.execCommand('copy');
+        setCopiado(true);
+        toast.success("Link copiado al portapapeles");
+      } catch (err) {
+        toast.error("No se pudo copiar el link");
+      } finally {
+        document.body.removeChild(textArea);
+      }
+    } finally {
+      // Reseteamos el estado del botón después de 2 segundos
+      setTimeout(() => setCopiado(false), 2000);
+    }
+  };
+
+  return (
+    <Button 
+      variant="outline" 
+      size="sm" 
+      onClick={handleShareClipboard}
+      className="w-fit flex items-center gap-2"
+    >
+      {copiado ? (
+        <>
+          <Check className="h-4 w-4 text-emerald-500" />
+          <span className="text-emerald-500">Copiado al portapapeles</span>
+        </>
+      ) : (
+        <>
+          <Paperclip className="h-4 w-4" />
+            Copiar Link
         </>
       )}
     </Button>
