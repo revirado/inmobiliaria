@@ -4,10 +4,14 @@
 // Está en components para no tener que importar desde app/ y romper la regla 
 // de "no imports entre carpetas de app/"
 
+import { useState } from "react";
 import { Propiedad } from "@/types/propiedad";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { MapPin, BedDouble, Bath, Maximize, Tag } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Share2, Check } from "lucide-react";
+import { toast } from "sonner";
 
 function formatPrecio(precio: number, moneda: string) {
     return new Intl.NumberFormat("es-AR", {
@@ -44,7 +48,7 @@ export function PropiedadDetalle({ propiedad }: Props) {
             </div>
 
             {/* Encabezado */}
-            <div>
+            {/* <div>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
                     <h2 className="text-2xl font-bold tracking-tight">{propiedad.titulo}</h2>
                     <Badge className={`capitalize w-fit ${estadoStyles[propiedad.disponibilidad] || ''}`}>
@@ -54,6 +58,22 @@ export function PropiedadDetalle({ propiedad }: Props) {
                 <div className="flex items-center gap-2 text-muted-foreground">
                     <MapPin className="h-4 w-4" />
                     <span>{propiedad.direccion}, {propiedad.barrio}, {propiedad.ciudad}</span>
+                </div>
+            </div> */}
+
+            {/* Encabezado */}
+            <div>
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-2">
+                    <div className="space-y-1">
+                        <h2 className="text-2xl font-bold tracking-tight">{propiedad.titulo}</h2>
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                            <MapPin className="h-4 w-4" />
+                            <span>{propiedad.direccion}, {propiedad.barrio}, {propiedad.ciudad}</span>
+                        </div>
+                    </div>
+
+                    {/* --- NUEVO BOTÓN DE COMPARTIR --- */}
+                    <ShareButton propiedad={propiedad} />
                 </div>
             </div>
 
@@ -100,4 +120,63 @@ export function PropiedadDetalle({ propiedad }: Props) {
             </div>
         </div>
     );
+}
+
+// --- COMPONENTE DE COMPARTIR ---
+function ShareButton({ propiedad }: { propiedad: Propiedad }) {
+  const [copiado, setCopiado] = useState(false);
+
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+  const urlParaCompartir = `${baseUrl}/propiedades/${propiedad.id}`;
+
+  const handleShare = async () => {
+    const shareData = {
+      title: propiedad.titulo,
+      text: `Mirá esta propiedad: ${propiedad.titulo} - ${propiedad.moneda} ${propiedad.precio}`,
+      url: urlParaCompartir,
+    };
+
+    // Si estamos en un navegador que soporta la Web Share API (Ej: Chrome en Android, Safari en iOS)
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (error) {
+        // Si el usuario cancela el menú, no pasa nada. Si falla por otra cosa, mostramos error.
+        if (error instanceof Error && error.name !== "AbortError") {
+          toast.error("Error al intentar compartir");
+        }
+      }
+    } else {
+      // Fallback para computadoras de escritorio o navegadores antiguos: Copiar al portapapeles
+      try {
+        await navigator.clipboard.writeText(urlParaCompartir);
+        setCopiado(true);
+        toast.success("Link copiado al portapapeles");
+        setTimeout(() => setCopiado(false), 2000); // Vuelve al estado normal a los 2 segundos
+      } catch {
+        toast.error("No se pudo copiar el link");
+      }
+    }
+  };
+
+  return (
+    <Button 
+      variant="outline" 
+      size="sm" 
+      onClick={handleShare}
+      className="w-fit flex items-center gap-2"
+    >
+      {copiado ? (
+        <>
+          <Check className="h-4 w-4 text-emerald-500" />
+          <span className="text-emerald-500">Copiado</span>
+        </>
+      ) : (
+        <>
+          <Share2 className="h-4 w-4" />
+          Compartir
+        </>
+      )}
+    </Button>
+  );
 }
