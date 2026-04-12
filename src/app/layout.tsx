@@ -13,13 +13,11 @@ export const metadata: Metadata = {
   description: "Sistema interno de gestión inmobiliaria",
 };
 
-// Recibimos children Y modal
+// Se vuelve a recibir solo children
 export default function RootLayout({
   children,
-  modal,
 }: Readonly<{
   children: React.ReactNode;
-  modal: React.ReactNode;
 }>) {
   return (
     <html lang="es">
@@ -41,9 +39,6 @@ export default function RootLayout({
         <main className="container mx-auto p-4 md:p-6">
           {children}
         </main>
-
-        {/* El modal se renderiza por fuera del main, pero dentro del body */}
-        {modal}
 
         <Toaster richColors position="top-right" />
       </body>

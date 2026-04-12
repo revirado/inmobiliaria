@@ -21,11 +21,13 @@ const estadoStyles: Record<string, string> = {
   vendido: "bg-red-100 text-red-800 hover:bg-red-100",
 };
 
+// 1. Agregá el prop a la interfaz
 interface PropiedadCardProps {
   propiedad: Propiedad;
+  onVerDetalle: (propiedad: Propiedad) => void; // <-- NUEVO
 }
 
-export function PropiedadCard({ propiedad }: PropiedadCardProps) {
+export function PropiedadCard({ propiedad, onVerDetalle }: PropiedadCardProps) {
   return (
     <Card className="flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
       {/* Imagen o Placeholder */}
@@ -87,11 +89,16 @@ export function PropiedadCard({ propiedad }: PropiedadCardProps) {
       </CardContent>
 
       <CardFooter className="border-t bg-muted/30 px-4 py-2 gap-2">
-        <Link href={`/propiedades/${propiedad.id}`} className="flex-1">
-          <Button variant="outline" size="sm" className="w-full">
-            Ver Detalle
-          </Button>
-        </Link>
+        {/* <Link href={`/propiedades/${propiedad.id}`} className="flex-1">
+        </Link> */}
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1"
+          onClick={() => onVerDetalle(propiedad)} // <-- DISPARA EL MODAL
+        >
+          Ver Detalle
+        </Button>
         <Link href={`/propiedades/${propiedad.id}/editar`} className="flex-1">
           <Button variant="default" size="sm" className="w-full">
             Editar
