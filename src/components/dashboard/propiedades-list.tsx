@@ -134,10 +134,21 @@ export function PropiedadesList() {
 
       {/* El Modal, fuera del flujo principal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+        {/*
+          Aseguramos que el contenedor tenga una transición suave 
+          (shadcn ya lo trae, pero explicitamos duration-200 para asegurarlo) 
+        */}
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 duration-200">
           <DialogTitle className="sr-only">Detalle de propiedad</DialogTitle>
+
           {propiedadSeleccionada && (
-            <div className="p-6">
+            /* 
+              zoom-in-95: Empieza al 95% de su tamaño y crece al 100%
+              fade-in-0: Empieza invisible (opacidad 0) y aparece
+              duration-300: La animación dura 300ms (notable pero no lenta)
+              delay-100: Espera 100ms antes de empezar
+            */
+            <div className="p-6 animate-in zoom-in-95 fade-in-0 duration-300 delay-300">
               <PropiedadDetalle propiedad={propiedadSeleccionada} />
             </div>
           )}
